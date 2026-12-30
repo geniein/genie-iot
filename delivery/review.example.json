@@ -1,0 +1,14 @@
+{
+  "archiveSha256": null,
+  "scanSha256": null,
+  "licensesApproved": false,
+  "regressionPassed": false,
+  "services": {
+    "darwin": {"boot":null,"afterBoot":null,"binarySha256":null,"active":false,"autostart":false,"installerVerified":false},
+    "linux": {"boot":null,"afterBoot":null,"binarySha256":null,"active":false,"autostart":false,"installerVerified":false},
+    "win32": {"boot":null,"afterBoot":null,"binarySha256":null,"active":false,"autostart":false,"installerVerified":false}
+  },
+  "field": {"physical":false,"sources":[],"batches":[],"rows":[]},
+  "benchmark":null,
+  "soak":null
+}

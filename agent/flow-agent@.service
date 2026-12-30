@@ -1,0 +1,31 @@
+[Unit]
+Description=Flow Platform managed Agent %i
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=120
+StartLimitBurst=4
+
+[Service]
+Type=simple
+User=flow-agent
+Group=flow-agent
+WorkingDirectory=/opt/flow-platform
+StateDirectory=flow-agent-%i
+StateDirectoryMode=0700
+Environment=STATE=/var/lib/flow-agent-%i
+Environment=UPDATE_HOME=/var/lib/flow-agent-%i/updates
+Environment=DEVICE_TOKEN_FILE=/etc/flow-agent/%i.token
+Environment=UPDATE_PUBLIC_KEY=/etc/flow-agent/update.pub
+EnvironmentFile=/etc/flow-agent/%i.env
+ExecStart=/opt/flow-platform/agent/target/release/flow-agent --supervise
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=25
+KillMode=mixed
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

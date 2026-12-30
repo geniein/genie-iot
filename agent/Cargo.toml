@@ -1,0 +1,31 @@
+[package]
+name = "flow-agent"
+version = "0.24.0"
+edition = "2021"
+[dependencies]
+fs2 = "0.4"
+serde = {version="1", features=["derive"]}
+serde_json = {version="1",features=["preserve_order"]}
+node-semver="2"
+regex="1"
+time={version="0.3", features=["formatting"]}
+sysinfo = {version="0.33",default-features=false,features=["system"]}
+ctrlc = {version="3",features=["termination"]}
+rumqttc = { version = "0.25.1", default-features = false, features = ["use-rustls-no-provider"] }
+sha2="0.10"
+reqwest = { version="0.12", default-features=false, features=["blocking","rustls-tls","json"] }
+p256 = { version="0.13", features=["pem"] }
+x509-parser = { version="0.18", features=["verify"] }
+base64="0.22"
+tiny_http="0.12"
+ed25519-dalek={version="2",features=["pem"]}
+tungstenite={version="0.28",features=["rustls-tls-webpki-roots"]}
+rustls={version="0.23", default-features=false,features=["ring","std","tls12"]}
+rustls-pemfile="2"
+tempfile="3"
+tar="0.4"
+flate2="1"
+wait-timeout="0.2"
+
+[target.'cfg(unix)'.dependencies]
+nix = { version = "0.32", features = ["signal"] }

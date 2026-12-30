@@ -1,0 +1,8 @@
+{
+  "name": "flow-official-runtime",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "node-red": "4.1.20"
+  }
+}

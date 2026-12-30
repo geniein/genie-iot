@@ -1,0 +1,31 @@
+[
+  {
+    "id": "factory-hook",
+    "team": "기본 팀",
+    "type": "webhook",
+    "url": "https://example.invalid/events",
+    "minimum": "warning",
+    "delayMinutes": 0
+  },
+  {
+    "id": "on-call",
+    "team": "기본 팀",
+    "type": "slack",
+    "url": "https://hooks.slack.com/services/REPLACE/THIS/VALUE",
+    "minimum": "critical",
+    "delayMinutes": 5
+  },
+  {
+    "id": "shift-lead",
+    "team": "기본 팀",
+    "type": "email",
+    "host": "smtp.example.invalid",
+    "port": 587,
+    "user": "flow@example.invalid",
+    "password": "REPLACE",
+    "from": "flow@example.invalid",
+    "to": "ops@example.invalid",
+    "minimum": "critical",
+    "delayMinutes": 15
+  }
+]

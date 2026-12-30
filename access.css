@@ -1,0 +1,102 @@
+.access-panel form {
+  margin-top: 18px;
+}
+.access-panel h2 {
+  margin-top: 22px;
+}
+.access-panel .row {
+  margin-top: 14px;
+}
+.access-panel a,
+.access-admin a {
+  color: var(--teal);
+}
+.access-panel > a {
+  display: inline-block;
+  margin-top: 16px;
+}
+.access-note,
+.setup-hint {
+  background: var(--ui-inset, #f1f7f7);
+  padding: 14px 16px;
+  border-radius: 10px;
+  color: var(--ui-secondary, #345);
+  margin-top: 20px;
+}
+.setup-hint strong {
+  font-size: 15px;
+}
+.setup-hint p,
+.access-admin p {
+  font-size: 14px;
+  margin: 6px 0;
+}
+.setup-hint code {
+  user-select: all;
+  color: var(--teal);
+  font-weight: 600;
+}
+.access-admin {
+  margin-bottom: 18px;
+}
+.access-admin .two {
+  gap: 24px;
+}
+.access-admin form {
+  align-content: space-between;
+  min-width: 0;
+}
+.access-admin select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.access-admin h2 {
+  margin: 0;
+}
+.access-admin h3 {
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  margin-bottom: 8px;
+}
+.access-admin .line:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+@media (max-width: 480px) {
+  .access-panel {
+    margin: 3vh auto;
+    padding: 22px;
+  }
+  .access-panel h1 {
+    font-size: 20px;
+  }
+}
+.auth-panel.setup-panel {
+  max-width: 470px;
+  margin-block: clamp(12px, 4vh, 52px);
+}
+.first-admin {
+  padding: 16px;
+  background: var(--ui-selected, #e8f6f2);
+  border-radius: 12px;
+}
+.first-admin h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--teal);
+  font-size: 18px;
+}
+.first-admin p {
+  font-size: 14px;
+  margin: 8px 0 0;
+  color: var(--ui-secondary, #33544d);
+}
+.setup-panel form {
+  gap: 10px;
+}
+.setup-panel form small {
+  margin-top: -6px;
+}

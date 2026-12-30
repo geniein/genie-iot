@@ -1,0 +1,9 @@
+{
+  "name": "@flow-platform/node-red-contrib-industrial",
+  "version": "0.7.0",
+  "description": "Flow Platform MQTT tag output and asset property input",
+  "files": ["edge.js","industrial.js","industrial.html"],
+  "node-red": {"nodes":{"flow-industrial":"industrial.js"}},
+  "keywords": ["node-red"],
+  "license": "UNLICENSED"
+}

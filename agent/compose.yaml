@@ -1,0 +1,34 @@
+name: flow-edge
+services:
+  agent:
+    image: flow-platform-agent:0.23-runtime
+    build:
+      context: ..
+      dockerfile: agent/Dockerfile
+      target: with-runtime
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      MQTT_HOST: ${MQTT_HOST:?set MQTT_HOST}
+      MQTT_TLS_PORT: ${MQTT_TLS_PORT:-8883}
+      EDITOR_TLS_PORT: ${EDITOR_TLS_PORT:-9443}
+      DEVICE_TOKEN_FILE: /run/secrets/device_token
+      OFFLINE_START: ${OFFLINE_START:-1}
+      MQTT_CA: /run/secrets/broker_ca
+    secrets:
+      - device_token
+      - broker_ca
+    volumes:
+      - runtime:/data
+secrets:
+  device_token:
+    file: ${DEVICE_TOKEN_FILE:?set DEVICE_TOKEN_FILE}
+  broker_ca:
+    file: ${MQTT_CA:?set MQTT_CA}
+volumes:
+  runtime:

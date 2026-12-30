@@ -1,0 +1,589 @@
+<!-- --- [red-plugin:flow-platform] --- -->
+<style>
+  #fp-panel {
+    --fp-accent: #087b72;
+    --fp-stroke: #82939b44;
+    height: 100%;
+    overflow: auto;
+    box-sizing: border-box;
+    padding: 14px;
+    font:
+      13px/1.55 -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      sans-serif;
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+  #fp-panel * {
+    box-sizing: border-box;
+  }
+  #red-ui-sidebar.fp-host {
+    --fp-height: min(46%, 460px);
+  }
+  #red-ui-sidebar.fp-host.fp-folded {
+    --fp-height: 34px;
+  }
+  /* Node-RED 4 positions content absolutely. Node-RED 5 uses flex sections. */
+  #red-ui-sidebar.fp-host > #red-ui-sidebar-content {
+    top: calc(35px + var(--fp-height));
+  }
+  #fp-dock {
+    height: var(--fp-height);
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    background: var(--red-ui-secondary-background, #fff);
+    border-bottom: 1px solid var(--red-ui-primary-border-color, #ddd);
+    box-sizing: border-box;
+  }
+  #fp-dock .fp-bar, #fp-panel .fp-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  #fp-dock .fp-bar {
+    flex: none;
+    height: 33px;
+    padding: 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  #fp-dock .fp-bar button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 27px;
+    padding: 0 7px;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    white-space: nowrap;
+  }
+  #fp-dock .fp-bar button:hover { background: #149d9020; }
+  #fp-dock .fp-fold { flex: 1; justify-content: space-between; }
+  #fp-dock .fp-summary { display: none; }
+  #fp-dock #fp-panel { flex: 1; min-height: 0; padding-top: 0; }
+  .fp-folded #fp-dock #fp-panel,
+  .fp-folded #fp-dock .fp-title,
+  .fp-folded #fp-dock .fp-refresh { display: none; }
+  .fp-folded #fp-dock .fp-summary { display: inline; }
+  #fp-panel .fp-device {
+    margin: 12px 0;
+    padding: 12px;
+    border: 1px solid var(--fp-stroke);
+    border-radius: 10px;
+    background: #13988c0c;
+  }
+  #fp-dock .fp-light {
+    font-size: 11px;
+    white-space: nowrap;
+    border-radius: 20px;
+    padding: 2px 8px;
+    background: #9992;
+  }
+  #fp-dock .fp-light.online {
+    color: #086355;
+    background: #b2efdc;
+  }
+  #fp-panel small {
+    display: block;
+    font-size: 11px;
+    opacity: 0.78;
+    margin: 4px 0;
+  }
+  #fp-panel button,
+  #fp-panel input,
+  #fp-panel select {
+    font: inherit;
+    color: inherit;
+    border: 1px solid var(--fp-stroke);
+    border-radius: 6px;
+    background: transparent;
+    padding: 6px 8px;
+    height: auto;
+    min-width: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  #fp-panel select,
+  #fp-panel input {
+    width: 100%;
+    margin: 6px 0;
+    cursor: auto;
+  }
+  #fp-panel button:hover {
+    background: #149d9019;
+  }
+  #fp-panel button.chosen,
+  #fp-panel button.primary {
+    background: var(--fp-accent);
+    color: white;
+    border-color: transparent;
+  }
+  #fp-panel button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  #fp-panel .fp-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+  #fp-panel .fp-item {
+    padding: 12px 0;
+    border-top: 1px solid var(--fp-stroke);
+  }
+  #fp-panel .fp-item button {
+    margin: 5px 4px 0 0;
+    font-size: 12px;
+  }
+  #fp-panel .fp-note:not(:empty) {
+    background: #d49e2e1c;
+    border-left: 3px solid #d49e2e;
+    padding: 8px;
+    margin-bottom: 10px;
+  }
+  #fp-panel pre {
+    background: #122535;
+    color: #def6f3;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font: 11px/1.65 monospace;
+    padding: 10px;
+    border: 0;
+    border-radius: 6px;
+  }
+  #fp-panel .fp-diff {
+    max-height: 200px;
+    overflow: auto;
+    font-size: 12px;
+  }
+  #fp-panel a {
+    color: inherit;
+    text-decoration: underline;
+  }
+</style>
+<script type="text/javascript">
+  (function () {
+    const id = "flow-platform";
+    if (RED.plugins.getPlugin(id)) return;
+    RED.plugins.registerPlugin(id, {
+      type: "flow-platform",
+      onadd() {
+        let mounted = false;
+        RED.events.on("flows:loaded", function () {
+          if (mounted) return;
+          mounted = true;
+          const host = $("#red-ui-sidebar").addClass("fp-host");
+          const dock = $('<div id="fp-dock"></div>').prependTo(host);
+          const head = $('<div class="fp-bar"></div>').appendTo(dock);
+          const root = $('<div id="fp-panel"></div>').appendTo(dock);
+          const el = (tag, text, parent, cls) =>
+            $("<" + tag + ">")
+              .text(text || "")
+              .addClass(cls || "")
+              .appendTo(parent);
+          const button = (p, label, fn, cls) =>
+            el("button", label, p, cls).attr("type", "button").on("click", fn);
+          button(head, "↻", () => load(), "fp-refresh").attr({
+            title: "새로고침",
+            "aria-label": "새로고침",
+          });
+          const pref = "flow-platform.sidebar.folded";
+          let folded = false;
+          const fold = button(
+            head,
+            "",
+            () => {
+              setFolded(!folded);
+              try {
+                localStorage.setItem(pref, folded ? "1" : "0");
+              } catch {}
+              if (!folded) load(true);
+            },
+            "fp-fold",
+          );
+          el("span", "Flow Platform", fold, "fp-title");
+          fold.attr("aria-controls", "fp-panel");
+          const summary = el(
+            "span",
+            "연결 확인 중…",
+            fold,
+            "fp-light fp-summary",
+          ).attr("aria-live", "polite");
+          const arrow = el("i", "", fold, "fa").attr("aria-hidden", "true");
+          function setFolded(value) {
+            folded = value;
+            const label = folded
+              ? "Flow Platform 펼치기"
+              : "Flow Platform 접기";
+            fold.attr({
+              "aria-expanded": String(!folded),
+              "aria-label": label,
+              title: label,
+            });
+            arrow
+              .toggleClass("fa-chevron-down", folded)
+              .toggleClass("fa-chevron-up", !folded);
+            host.toggleClass("fp-folded", folded);
+            // Let the editor resize its split sections on shorter screens.
+            if (host.hasClass("red-ui-sidebar")) {
+              window.dispatchEvent(new Event("resize"));
+            }
+          }
+          try {
+            folded = localStorage.getItem(pref) === "1";
+          } catch {}
+          setFolded(folded);
+          const device = el("div", "연결 확인 중…", root, "fp-device");
+          const nav = el("div", "", root, "fp-tabs"),
+            note = el("div", "", root, "fp-note").attr("role", "status"),
+            body = el("div", "", root);
+          const labels = [
+            "스냅샷",
+            "배포 이력",
+            "팀 라이브러리",
+            "환경 · 로그",
+            "장치 진단",
+          ];
+          let logQuery="", frozen=null;
+          let tab = 0,
+            data,
+            loading = false,
+            writing = false,
+            counter = 0,
+            pending = false;
+          const request = (action, params = {}) =>
+            new Promise((resolve, reject) => {
+              $.ajax({
+                url: "flow-platform",
+                type: "POST",
+                headers: { "X-Flow-Session": "__FP_SESSION__" },
+                contentType: "application/json",
+                dataType: "json",
+                data: JSON.stringify({ action, ...params }),
+                success: resolve,
+                error: (x) =>
+                  reject(
+                    Error(
+                      x.responseJSON?.error ||
+                        (x.status === 403
+                          ? "세션이 만료됐습니다. 플랫폼에서 편집기를 다시 여세요."
+                          : "Agent 연결을 확인하세요."),
+                    ),
+                  ),
+              });
+            });
+          const flows = () =>
+            JSON.parse(
+              JSON.stringify(RED.nodes.createCompleteNodeSet(), (k, v) =>
+                k === "credentials" ? undefined : v,
+              ),
+            );
+          const error = (e) => {
+            note.text(e.message);
+            note[0].scrollIntoView({ block: "nearest" });
+          };
+          function header() {
+            summary
+              .text(data.online ? "● 연결됨" : "○ 오프라인")
+              .toggleClass("online", data.online);
+            device.empty();
+            const row = el("div", "", device, "fp-row");
+            el("strong", data.name, row);
+            el(
+              "span",
+              data.online ? "● 연결됨" : "○ 오프라인",
+              row,
+              "fp-light" + (data.online ? " online" : ""),
+            );
+            el("small", [data.team, data.app, data.group].join(" / "), device);
+            el(
+              "small",
+              "Node-RED " +
+                (data.red || "—") +
+                " · Agent " +
+                (data.agent || "—"),
+              device,
+            );
+            const links = el("div", "", device, "fp-row");
+            el("b", data.current ? "적용 v" + data.current : "배포 전", links);
+            el("a", "플랫폼 열기 ↗", links).attr({
+              href: data.platform,
+              target: "_blank",
+              rel: "noopener noreferrer",
+            });
+          }
+          async function load(quiet = false) {
+            if (loading || writing) {
+              if (!quiet) pending = true;
+              return;
+            }
+            const prior = counter;
+            loading = true;
+            try {
+              if (folded) {
+                const result = await request("connection");
+                summary
+                  .text(result.online ? "● 연결됨" : "○ 오프라인")
+                  .toggleClass("online", result.online);
+                if (!folded) pending = true;
+                return;
+              }
+              const result = await request(quiet && data ? "status" : "list");
+              if (writing || prior !== counter) return;
+              const changed =
+                data &&
+                (result.generation !== data.generation ||
+                  result.lastSnapshot !== data.lastSnapshot);
+              if (changed && !result.library)
+                Object.assign(result, await request("list"));
+              if (writing || prior !== counter) return;
+              data = { ...data, ...result };
+              header();
+              if(tab===3 && body.find("pre").length && !changed){updateLog();return;}
+              if (!quiet || changed || tab === 4 || !body.children().length) {
+                const draft = body.find("input").val();
+                render();
+                if (quiet && draft && tab===0) body.find("input").val(draft);
+              }
+            } catch (e) {
+              summary.text("○ 연결 중단").removeClass("online");
+              device.text("연결 중단");
+              error(e);
+              body.empty();
+              data = null;
+            } finally {
+              loading = false;
+              if (pending && !writing) {
+                pending = false;
+                load();
+              }
+            }
+          }
+          async function write(action, params, msg) {
+            if (writing) return;
+            counter++;
+            writing = true;
+            root.find("button").prop("disabled", true);
+            try {
+              await request(action, params);
+              note.text(msg);
+              data = null;
+              body.empty();
+            } catch (e) {
+              error(e);
+            } finally {
+              writing = false;
+              root.find("button").prop("disabled", false);
+            }
+            if (!data) await load();
+          }
+          function inspect(row, item, title) {
+            const seq = ++counter;
+            const generation = data.generation;
+            const target = item.snapshot
+              ? { snapshot: item.snapshot }
+              : { version: item.version };
+            body.find(".fp-check").remove();
+            const box = el("div", "", row, "fp-check");
+            const select = el("select", "", box).attr(
+              "aria-label",
+              "비교 기준",
+            );
+            el("option", "현재 편집본과 비교", select).val("");
+            for (const v of data.versions)
+              if (v.version !== item.version)
+                el("option", "v" + v.version + "과 비교", select).val(
+                  v.version,
+                );
+            const diff = el("div", "", box, "fp-diff");
+            const confirm = el("div", "", box);
+            let revision = 0;
+            async function compare() {
+              const n = ++revision;
+              diff.text("비교 중…");
+              confirm.empty();
+              try {
+                const from = Number(select.val());
+                const { changes } = await request("compare", {
+                  ...target,
+                  ...(from ? { from } : { flows: flows() }),
+                });
+                if (n !== revision || seq !== counter || !box[0].isConnected)
+                  return;
+                diff.empty();
+                el("b", changes.length + "개 노드 변경", diff);
+                for (const c of changes)
+                  el("div", c.kind + " · " + c.type + " · " + c.name, diff);
+                if (from) return;
+                if (data.locked)
+                  return el("small", "배포 잠금 상태입니다.", confirm);
+                el(
+                  "small",
+                  data.name +
+                    "에 " +
+                    title +
+                    "을 새 버전으로 배포합니다. 환경변수는 유지되며 런타임이 재시작됩니다.",
+                  confirm,
+                );
+                button(
+                  confirm,
+                  "복원 배포",
+                  () => {
+                    if (RED.nodes.dirty())
+                      return error(
+                        Error(
+                          "미배포 변경이 있습니다. 배포하거나 편집기를 다시 연 뒤 복원하세요.",
+                        ),
+                      );
+                    write(
+                      "restore",
+                      { ...target, expected: generation },
+                      "복원을 요청했습니다. 재연결 후 편집기를 새로고침하세요.",
+                    );
+                  },
+                  "primary",
+                );
+                button(confirm, "취소", () => box.remove());
+                confirm[0].scrollIntoView({ block: "nearest" });
+              } catch (e) {
+                diff.empty();
+                error(e);
+              }
+            }
+            select.on("change", compare);
+            compare();
+          }
+          function updateLog(){
+            const rows=(frozen||data.logs).filter(line=>line.toLowerCase().includes(logQuery.toLowerCase())).slice().reverse()
+            body.find("pre").text(rows.join("\n")||"일치하는 로그가 없습니다.")
+            body.find(".fp-count").text((frozen?"일시정지":"최신순")+" · "+rows.length+"건")
+          }
+          function render() {
+            nav.empty();
+            body.empty();
+            labels.forEach((name, i) =>
+              button(
+                nav,
+                name,
+                () => {
+                  if(i!==3) frozen=null;
+                  tab = i;
+                  note.empty();
+                  render();
+                },
+                tab === i ? "chosen" : "",
+              ),
+            );
+            if (tab === 3) {
+              el("b", "환경변수", body);
+              el("small", "설정값은 표시하지 않습니다.", body);
+              for (const key of data.env) el("div", key + "  ••••", body);
+              if (!data.env.length)
+                el("small", "설정된 변수가 없습니다.", body);
+              el("b", "런타임 로그", body, "fp-item");
+              el("input","",body).attr({"aria-label":"로그 검색",placeholder:"로그 검색",type:"search"}).val(logQuery).on("input",function(){logQuery=this.value;updateLog()})
+              const controls=el("div","",body,"fp-row")
+              el("small","",controls,"fp-count")
+              button(controls,frozen?"다시 수신":"일시정지",function(){
+                frozen=frozen?null:data.logs.slice()
+                $(this).text(frozen?"다시 수신":"일시정지")
+                updateLog()
+              })
+              el("pre","",body).css({maxHeight:"300px",overflow:"auto"})
+              updateLog()
+              return
+            }
+            if(tab===4){
+              const m=data.diagnostics
+              el("small",m.seen?"마지막 수신 "+new Date(m.seen).toLocaleTimeString("ko-KR"):"수신 대기",body)
+              for(const warning of m.warnings)el("div",warning,body,"fp-note")
+              for(const [name,value] of [["CPU",m.cpu],["메모리",m.memory],["디스크",m.disk]]){
+                const row=el("div","",body,"fp-row")
+                el("b",name,row)
+                el("span",Number.isFinite(value)?value.toFixed(1)+"%":"—",row)
+                if(Number.isFinite(value))el("progress","",body).attr({max:100,value,"aria-label":name}).css({width:"100%",accentColor:"var(--fp-accent)"})
+              }
+              el("b","자동 복구",body,"fp-item")
+              el("div","연속 정상 "+(m.healthy==null?"—":m.healthy+"초")+" · 재시도 "+(m.retries??"—")+" / "+(m.limit??"—"),body)
+              if(m.retryIn!=null)el("div",m.retryIn+"초 후 재시도",body)
+              el("small","재시작 "+(m.restarts??"—")+"회 · 재연결 "+(m.reconnects??"—")+"회 · 무응답 "+(m.misses??"—")+"회",body)
+              if(m.reconnects&&m.offline!=null)el("small","최근 통신 단절 "+m.offline+"초",body)
+              const names=new Map(Object.entries({"retry-reset":"재시도 횟수 초기화",watchdog:"무응답 복구",recovered:"복구 완료",online:"재연결",offline:"통신 단절",exit:"프로세스 종료",deployed:"배포 완료","agent-start":"Agent 시작"}))
+              for(const item of m.events)el("small",new Date(item.time).toLocaleTimeString("ko-KR")+" · "+(names.get(item.kind)||item.kind)+" · v"+item.version,body,"fp-item")
+              return
+            }
+            if (tab === 0) {
+              const name = el("input", "", body).attr({
+                placeholder: "스냅샷 이름",
+                maxlength: 64,
+                "aria-label": "스냅샷 이름",
+              });
+              button(
+                body,
+                "편집본 저장",
+                () => {
+                  if (!name.val().trim())
+                    return note.text("스냅샷 이름을 입력하세요.");
+                  write(
+                    "save",
+                    {
+                      flows: flows(),
+                      name: name.val().trim(),
+                      expected: data.generation,
+                    },
+                    "스냅샷을 저장했습니다.",
+                  );
+                },
+                "primary",
+              );
+              el(
+                "small",
+                "편집 중인 플로우를 팀에 공유합니다. 환경변수와 credentials는 제외됩니다.",
+                body,
+              );
+            }
+            const rows =
+              tab === 1
+                ? data.versions
+                : data.library.filter((x) => tab === 2 || x.local);
+            if (!rows.length) el("small", "등록된 항목이 없습니다.", body);
+            for (const item of rows) {
+              const row = el("div", "", body, "fp-item");
+              const title = item.name || "v" + item.version;
+              el("b", title, row);
+              el(
+                "small",
+                item.snapshot
+                  ? item.app + " / " + item.source
+                  : { success: "성공", pending: "진행 중", failed: "실패" }[
+                      item.outcome
+                    ] || item.outcome,
+                row,
+              );
+              el(
+                "small",
+                new Date(item.time).toLocaleString("ko-KR") +
+                  " · " +
+                  item.actor,
+                row,
+              );
+              button(row, "비교 · 복원", () => inspect(row, item, title));
+            }
+          }
+          load();
+          setInterval(() => {
+            if (dock.is(":visible") && !document.hidden) load(true);
+          }, 6000);
+        });
+      },
+    });
+  })();
+</script>

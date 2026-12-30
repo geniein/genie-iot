@@ -1,0 +1,13 @@
+services:
+  agent:
+    environment:
+      DEVICE_CERT: /run/secrets/device_cert
+      DEVICE_KEY: /run/secrets/device_key
+    secrets:
+      - device_cert
+      - device_key
+secrets:
+  device_cert:
+    file: ${DEVICE_CERT:?set DEVICE_CERT}
+  device_key:
+    file: ${DEVICE_KEY:?set DEVICE_KEY}

@@ -1,0 +1,288 @@
+{
+  "title": "M16 · Agent 부하 시험",
+  "uid": "flow-m16",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "title": "MQTT 연결",
+      "type": "timeseries",
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "m16"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "m16_connected",
+          "legendFormat": "connected"
+        },
+        {
+          "refId": "B",
+          "expr": "m16_target",
+          "legendFormat": "target"
+        }
+      ]
+    },
+    {
+      "title": "배포 적용",
+      "type": "timeseries",
+      "id": 2,
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "m16"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "m16_applied",
+          "legendFormat": "applied"
+        },
+        {
+          "refId": "B",
+          "expr": "m16_confirmed",
+          "legendFormat": "confirmed"
+        }
+      ]
+    },
+    {
+      "title": "응답 지연",
+      "type": "timeseries",
+      "id": 3,
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "m16"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "m16_p50",
+          "legendFormat": "p50"
+        },
+        {
+          "refId": "B",
+          "expr": "m16_p95",
+          "legendFormat": "p95"
+        },
+        {
+          "refId": "C",
+          "expr": "m16_p99",
+          "legendFormat": "p99"
+        }
+      ]
+    },
+    {
+      "title": "보고 요청과 응답",
+      "type": "timeseries",
+      "id": 4,
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "m16"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "m16_sent",
+          "legendFormat": "sent"
+        },
+        {
+          "refId": "B",
+          "expr": "m16_received",
+          "legendFormat": "received"
+        },
+        {
+          "refId": "C",
+          "expr": "m16_timeouts",
+          "legendFormat": "timeouts"
+        }
+      ]
+    },
+    {
+      "title": "메모리",
+      "type": "timeseries",
+      "id": 5,
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "m16"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "m16_server_rss",
+          "legendFormat": "server_rss"
+        },
+        {
+          "refId": "B",
+          "expr": "m16_generator_rss",
+          "legendFormat": "generator_rss"
+        },
+        {
+          "refId": "C",
+          "expr": "m16_vm_memory",
+          "legendFormat": "vm_memory"
+        }
+      ]
+    },
+    {
+      "title": "CPU · 프로세스와 VM 전체",
+      "type": "timeseries",
+      "id": 6,
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "m16"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "m16_server_cpu",
+          "legendFormat": "server_cpu"
+        },
+        {
+          "refId": "B",
+          "expr": "m16_generator_cpu",
+          "legendFormat": "generator_cpu"
+        },
+        {
+          "refId": "C",
+          "expr": "m16_vm_cpu",
+          "legendFormat": "vm_cpu"
+        }
+      ]
+    },
+    {
+      "title": "네트워크 누계",
+      "type": "timeseries",
+      "id": 7,
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "m16"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "m16_tx",
+          "legendFormat": "tx"
+        },
+        {
+          "refId": "B",
+          "expr": "m16_rx",
+          "legendFormat": "rx"
+        }
+      ]
+    },
+    {
+      "title": "디스크 여유",
+      "type": "timeseries",
+      "id": 8,
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "m16"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "m16_disk_free",
+          "legendFormat": "disk_free"
+        },
+        {
+          "refId": "C",
+          "expr": "m16_vm_disk_free",
+          "legendFormat": "vm_disk_free"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+<script type="text/javascript">
+(function() {
+  const base = () => ({
+    name:{value:""},broker:{type:"mqtt-broker",required:true},
+    source:{value:"",required:true,validate:RED.validators.regex(/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/)}
+  });
+  RED.nodes.registerType("flow plc tags",{category:"Flow Platform",color:"#93d4c5",icon:"bridge.svg",
+    defaults:{name:{value:""},prefix:{value:""}},inputs:1,outputs:1,label:function(){return this.name||"PLC Tags";}});
+  RED.nodes.registerType("flow service in",{category:"Flow Platform",color:"#93d4c5",icon:"bridge.svg",
+    defaults:{...base(),asset:{value:"",required:true},service:{value:"",required:true}},inputs:0,outputs:1,
+    label:function(){return this.name||this.service||"Service In";}});
+  RED.nodes.registerType("flow service reply",{category:"Flow Platform",color:"#93d4c5",icon:"bridge.svg",align:"right",
+    defaults:base(),inputs:1,outputs:0,label:function(){return this.name||"Service Reply";}});
+  function setup(input){
+    const picker=$("#uns-target");
+    $.getJSON("flow-uns/paths").done(({paths,source})=>{
+      picker.empty().append(new Option("경로 선택",""));
+      for(const p of paths){
+        if(input?!p.topic:!p.tag)continue;
+        const option=new Option(p.path,p.topic||p.tag);
+        $(option).data("target",p);
+        if(input?$("#node-input-uid").val()===p.uid&&$("#node-input-property").val()===p.property:$("#node-input-tag").val()===p.tag)option.selected=true;
+        picker.append(option);
+      }
+      picker.on("change",()=>{
+        const selected=picker.find(":selected").data("target");
+        if(!selected)return;
+        $("#node-input-name").val(selected.path);
+        $("#node-input-source").val(source);
+        for(const k of ["uid","property","topic","tag"])$("#node-input-"+k).val(selected[k]||"");
+        $("#node-input-broker").val("").trigger("change");
+      });
+    }).fail(()=>picker.replaceWith($("<small>").text("플랫폼에서 가져온 노드에 MQTT 연결을 선택하세요.")));
+  }
+  const optionalBroker={type:"mqtt-broker",value:"",required:false};
+  RED.nodes.registerType("flow uns in",{
+    category:"Flow Platform",color:"#93d4c5",icon:"bridge.svg",
+    defaults:{name:{value:""},broker:optionalBroker,topic:{value:"",required:true},uid:{value:"",required:true},
+      property:{value:"",required:true}},inputs:0,outputs:2,outputLabels:["정상","품질 이상 또는 지연"],
+    oneditprepare:function(){setup(true);},label:function(){return this.name||"Flow UNS In";}
+  });
+  RED.nodes.registerType("flow uns out",{
+    category:"Flow Platform",color:"#93d4c5",icon:"bridge.svg",align:"right",
+    defaults:{...base(),broker:optionalBroker,tag:{value:"",required:true},buffered:{value:true},confirmStorage:{value:true}},inputs:1,outputs:0,
+    oneditprepare:function(){setup(false);},label:function(){return this.name||"Flow UNS Out";}
+  });
+  RED.nodes.registerType("flow tag out",{
+    category:"Flow Platform",color:"#93d4c5",icon:"bridge.svg",align:"right",
+    defaults:{...base(),tag:{value:""},buffered:{value:false},confirmStorage:{value:false}},inputs:1,outputs:0,
+    label:function(){return this.name || this.tag || "Flow Tag Out";}
+  });
+  RED.nodes.registerType("flow property in",{
+    category:"Flow Platform",color:"#93d4c5",icon:"bridge.svg",
+    defaults:{...base(),asset:{value:""},property:{value:""}},inputs:0,outputs:2,
+    outputLabels:["정상","품질 이상 또는 지연"],
+    label:function(){return this.name || this.property || "Flow Property In";}
+  });
+})();
+</script>
+<script type="text/html" data-template-name="flow tag out">
+<div class="form-row"><label for="node-input-broker">MQTT</label><input id="node-input-broker"></div>
+<div class="form-row"><label for="node-input-source">소스 UUID</label><input id="node-input-source"></div>
+<div class="form-row"><label for="node-input-confirmStorage">DB 저장 확인</label><input type="checkbox" id="node-input-confirmStorage" style="width:auto"> 저장 확인까지 디스크에 보관</div>
+<div class="form-row"><label for="node-input-buffered">디스크 대기열</label><input type="checkbox" id="node-input-buffered" style="width:auto"></div>
+<div class="form-row"><label for="node-input-tag">태그</label><input id="node-input-tag" placeholder="D100 또는 msg.tag"></div>
+<div class="form-row"><label for="node-input-name">이름</label><input id="node-input-name"></div>
+</script>
+<script type="text/html" data-template-name="flow property in">
+<div class="form-row"><label for="node-input-broker">MQTT</label><input id="node-input-broker"></div>
+<div class="form-row"><label for="node-input-source">수신 UUID</label><input id="node-input-source"></div>
+<div class="form-row"><label for="node-input-asset">설비</label><input id="node-input-asset" placeholder="전체"></div>
+<div class="form-row"><label for="node-input-property">속성</label><input id="node-input-property" placeholder="전체"></div>
+<div class="form-row"><label for="node-input-name">이름</label><input id="node-input-name"></div>
+</script>
+<script type="text/html" data-help-name="flow tag out">
+<p>MQTT 사용자명과 같은 소스 UUID를 입력하세요. msg.payload에 숫자, 문자열, 부울 또는 {tag,value,quality} 배열을 지정합니다. 측정 시각은 msg.timestamp(밀리초), 품질은 msg.quality로 지정합니다.</p>
+</script>
+<script type="text/html" data-help-name="flow property in">
+<p>속성 연결에서 지정한 수신 소스의 UUID를 입력하세요. 정상값은 출력 1로, 지연과 품질 이상은 출력 2로 보냅니다. msg.flowProperty에 원본 메시지가 있습니다.</p>
+</script>
+
+<script type="text/html" data-template-name="flow plc tags">
+<div class="form-row"><label for="node-input-prefix">태그 접두어</label><input id="node-input-prefix"></div>
+<div class="form-row"><label for="node-input-name">이름</label><input id="node-input-name"></div>
+</script>
+<script type="text/html" data-help-name="flow plc tags"><p>msg.payload의 태그명과 값 객체를 Flow Tag Out용 배열로 변환합니다.</p></script>
+
+<script type="text/html" data-template-name="flow service in">
+<div class="form-row"><label for="node-input-broker">MQTT</label><input id="node-input-broker"></div>
+<div class="form-row"><label for="node-input-source">소스 UUID</label><input id="node-input-source"></div>
+<div class="form-row"><label for="node-input-asset">설비</label><input id="node-input-asset"></div>
+<div class="form-row"><label for="node-input-service">서비스 이름</label><input id="node-input-service"></div>
+<div class="form-row"><label for="node-input-name">이름</label><input id="node-input-name"></div>
+</script>
+<script type="text/html" data-help-name="flow service in"><p>등록한 설비와 서비스의 숫자 인수를 msg.payload로 전달합니다. msg.flowRequest를 보존하세요.</p></script>
+
+<script type="text/html" data-template-name="flow service reply">
+<div class="form-row"><label for="node-input-broker">MQTT</label><input id="node-input-broker"></div>
+<div class="form-row"><label for="node-input-source">소스 UUID</label><input id="node-input-source"></div>
+<div class="form-row"><label for="node-input-name">이름</label><input id="node-input-name"></div>
+</script>
+<script type="text/html" data-help-name="flow service reply"><p>msg.payload에 결과를 넣습니다. 실패 시 msg.ok를 false로 지정하세요.</p></script>
+
+<script type="text/html" data-template-name="flow uns out">
+<div class="form-row"><label>자동 연결</label><select id="uns-target"></select></div>
+<div class="form-row"><label for="node-input-name">UNS 경로</label><input id="node-input-name" readonly></div>
+<div class="form-row"><label for="node-input-broker">MQTT</label><input id="node-input-broker"></div>
+<div class="form-row"><label for="node-input-confirmStorage">저장 확인</label><input type="checkbox" style="width:auto" id="node-input-confirmStorage"></div>
+<input type="hidden" id="node-input-source"><input type="hidden" id="node-input-tag">
+</script>
+<script type="text/html" data-help-name="flow uns out">
+<p>UNS 탐색기에서 출력 노드를 복사하고 가져온 뒤 수집원에 맞는 MQTT 연결을 선택하세요. msg.payload로 단일 원본 값을 보냅니다. 경로는 복사 시점의 표시 이름이며 이동해도 연결 키는 유지됩니다.</p>
+</script>
+
+<script type="text/html" data-template-name="flow uns in">
+<div class="form-row"><label>자동 연결</label><select id="uns-target"></select></div>
+<div class="form-row"><label for="node-input-name">UNS 경로</label><input id="node-input-name" readonly></div>
+<div class="form-row"><label for="node-input-broker">수동 MQTT</label><input id="node-input-broker"></div>
+<input type="hidden" id="node-input-uid"><input type="hidden" id="node-input-property"><input type="hidden" id="node-input-topic">
+</script>
+<script type="text/html" data-help-name="flow uns in"><p>승인된 설비 속성 하나를 구독합니다. 첫 출력은 정상 값이고 두 번째는 품질 이상 또는 지연입니다. 자동 연결에서는 MQTT를 비워 두세요. 수동 연결은 해당 토픽 읽기 권한이 필요합니다.</p></script>

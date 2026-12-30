@@ -1,0 +1,178 @@
+.theme-switch {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+.theme-switch span {
+  color: inherit;
+}
+.auth-panel .theme-switch {
+  float: right;
+}
+@media (max-width: 760px) {
+  .theme-switch span {
+    display: none;
+  }
+  .theme-switch {
+    width: 39px;
+    padding: 0;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ui-page: #090d15;
+  --ui-rail: #070a11;
+  --ui-panel: #121a28;
+  --ui-inset: #0e1521;
+  --ui-raised: #1b2639;
+  --ui-track: #303e58;
+  --ui-hover: #21314b;
+  --ui-selected: #1c335d;
+  --ui-line: #29364b;
+  --ui-control-border: #475b79;
+  --ui-wire: #7794ae;
+  --ui-ink: #edf4fb;
+  --ui-secondary: #c9d8e8;
+  --ui-muted: #a6b9ce;
+  --ui-accent: #94bdff;
+  --ui-accent-hover: #afceff;
+  --ui-focus: #adceff;
+  --ui-on-accent: #091831;
+  --ui-success: #75e0b5;
+  --ui-success-bg: #153e35;
+  --ui-info: #9ec4ff;
+  --ui-info-bg: #1b3556;
+  --ui-warning: #ffd088;
+  --ui-warning-bg: #422f1c;
+  --ui-warning-border: #876135;
+  --ui-failure: #ffa69e;
+  --ui-failure-bg: #48262e;
+  --ui-failure-border: #92515a;
+  background: var(--ui-page);
+  accent-color: var(--ui-accent);
+  scrollbar-color: var(--ui-control-border) var(--ui-inset);
+}
+[data-theme="dark"] {
+  & ::selection {
+    background: #28539d;
+    color: white;
+  }
+  & :is(a, summary:hover) {
+    color: var(--ui-accent);
+  }
+  & :is(article, aside) {
+    box-shadow: 0 4px 14px #030a121f;
+  }
+  & :is(dialog, .task-toast, .task-floating) {
+    color: var(--ui-ink);
+    box-shadow:
+      0 20px 70px #02081099,
+      0 0 0 1px var(--ui-control-border);
+  }
+  & dialog::backdrop {
+    background: #030913bc;
+    backdrop-filter: blur(4px);
+  }
+  & :is(pre, textarea, .package-entry code) {
+    color: #d3e3ff;
+    background: #080e19;
+    box-shadow: inset 0 0 0 1px var(--ui-line);
+  }
+  & :is(input, select) {
+    background-color: var(--ui-inset);
+    color: var(--ui-ink);
+  }
+  & :is(input, textarea)::placeholder {
+    color: #93a9be;
+    opacity: 1;
+  }
+  & input:is([type="checkbox"], [type="radio"]) {
+    width: 16px;
+    min-height: 16px;
+    height: 16px;
+    vertical-align: middle;
+  }
+  & :is(input, select, textarea):focus-visible,
+  & :is(button, summary, a, [tabindex]):focus-visible {
+    outline: 2px solid var(--ui-focus);
+    outline-offset: 3px;
+  }
+  & button:disabled {
+    cursor: not-allowed;
+    opacity: 0.62;
+  }
+  &
+    button:where(
+      :not(:disabled, .link, .ts-button, [data-confirm], .active, .chosen)
+    ):hover {
+    background: var(--ui-hover);
+    color: var(--ui-ink);
+  }
+  & button.link:hover {
+    color: var(--ui-focus);
+    text-decoration: underline;
+  }
+  & button.danger:hover:not(:disabled) {
+    background: var(--ui-failure-bg);
+    color: var(--ui-failure);
+  }
+  & :is(.ts-button, .action-buttons [data-confirm]) {
+    background: var(--ui-accent);
+    border-color: transparent;
+    color: var(--ui-on-accent);
+  }
+  & .action-dialog.destructive [data-confirm] {
+    background: #ff9d94;
+    color: #411619;
+  }
+  & :is(.ts-button, [data-confirm]):hover:not(:disabled) {
+    filter: brightness(1.09);
+  }
+  & button[aria-pressed="true"]:not(.theme-switch) {
+    box-shadow: inset 0 0 0 1px var(--ui-accent);
+    color: var(--ui-accent);
+  }
+  & button:is(.active, .chosen) {
+    color: var(--ui-accent);
+    background-color: var(--ui-selected);
+  }
+  & .theme-switch svg {
+    color: var(--ui-warning);
+  }
+  & nav button.active {
+    color: var(--ui-accent);
+    background: var(--ui-selected);
+  }
+  & .incident-banner :is(p, small) {
+    color: var(--ui-warning);
+  }
+  & .console-table tr:is(:hover, :focus-within) td {
+    background: var(--ui-hover);
+  }
+  & .canvas g:focus-visible rect {
+    stroke: var(--ui-focus);
+    stroke-width: 2;
+  }
+  & .console-loading i {
+    background: var(--ui-track);
+  }
+  & meter {
+    accent-color: var(--ui-success);
+  }
+  & meter::-webkit-meter-bar {
+    background: var(--ui-track);
+    border: none;
+  }
+  & meter::-webkit-meter-optimum-value {
+    background: var(--ui-success);
+  }
+  & meter::-webkit-meter-suboptimum-value {
+    background: var(--ui-warning);
+  }
+  & meter::-webkit-meter-even-less-good-value {
+    background: var(--ui-failure);
+  }
+}

@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: m16
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: ${LAB_PASSWORD:?}
+    ports: ['127.0.0.1:56416:5432']
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "lab", "-d", "m16"]
+      interval: 2s
+      retries: 20
+    volumes: ['data:/var/lib/postgresql/data']
+  exporter:
+    image: node:24-bookworm-slim
+    volumes: ['../.m16/metrics:/metrics:ro','./exporter.mjs:/exporter.mjs:ro']
+    command: ["node","/exporter.mjs"]
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports: ['127.0.0.1:19016:9090']
+    volumes: ['./prometheus.yml:/etc/prometheus/prometheus.yml:ro','series:/prometheus']
+    command: ['--config.file=/etc/prometheus/prometheus.yml','--storage.tsdb.path=/prometheus','--storage.tsdb.retention.time=7d']
+  grafana:
+    image: grafana/grafana:12.1.0
+    ports: ['127.0.0.1:13016:3000']
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${DASH_PASSWORD:?}
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /boards/lab.json
+    volumes: ['./provisioning:/etc/grafana/provisioning:ro','./dashboards:/boards:ro','grafana:/var/lib/grafana']
+volumes:
+  data:
+  series:
+  grafana:

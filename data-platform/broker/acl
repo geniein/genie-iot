@@ -1,0 +1,16 @@
+user engine
+topic write uns/v1/#
+topic read flow/v1/+/confirmed
+topic write flow/v1/+/stored
+topic write flow/v1/+/requests
+topic read flow/v1/+/replies
+topic read flow/v1/+/telemetry
+topic write flow/v1/+/properties
+
+pattern write flow/v1/%u/telemetry
+pattern read flow/v1/%u/properties
+pattern read flow/v1/%u/requests
+pattern write flow/v1/%u/replies
+
+pattern write flow/v1/%u/confirmed
+pattern read flow/v1/%u/stored
